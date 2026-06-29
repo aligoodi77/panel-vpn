@@ -1,36 +1,93 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BPB Real Panel
 
-## Getting Started
+پنل fullstack برای مدیریت کاربران BPB، quota، تاریخ انقضا و subscription اختصاصی.
 
-First, run the development server:
+## ساختار
+
+- Frontend: Next.js App Router
+- Backend: Next.js API Routes
+- Database: PostgreSQL
+- ORM: Prisma
+- Auth: JWT داخل cookie ادمین
+- QR Code: `qrcode`
+
+## راه اندازی
+
+1. پکیج‌ها:
+
+```bash
+npm install
+```
+
+2. دیتابیس با Docker:
+
+```bash
+docker compose up -d
+```
+
+3. تنظیم `.env`:
+
+```env
+DATABASE_URL="postgresql://user:password@localhost:5433/bpb_panel"
+BPB_SUB_URL="https://i5s-iv8r0o8xeej8q5f1lgd5xgn3-9se.aligoodarzii550.workers.dev/sub/normal/SJ%40-0Irg9%24rYYd-X?app=xray"
+JWT_SECRET="change-this-to-a-long-random-secret"
+ADMIN_USERNAME="admin"
+ADMIN_PASSWORD="change-this-admin-password"
+NEXT_PUBLIC_APP_URL="http://localhost:3000"
+```
+
+4. ساخت جدول‌ها:
+
+```bash
+npm run db:generate
+npm run db:migrate -- --name init
+```
+
+5. اجرای پروژه:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+آدرس‌ها:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```text
+http://localhost:3000
+http://localhost:3000/admin/login
+http://localhost:3000/admin/users
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## منطق subscription
 
-## Learn More
+لینک اصلی BPB فقط در backend داخل `BPB_SUB_URL` نگه داشته می‌شود. کاربر این لینک را نمی‌بیند.
 
-To learn more about Next.js, take a look at the following resources:
+لینک اختصاصی کاربر:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```text
+https://your-domain.com/sub/USER_TOKEN?app=xray
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+endpoint `/sub/:token` این موارد را چک می‌کند:
 
-## Deploy on Vercel
+- token معتبر باشد
+- کاربر active باشد
+- تاریخ انقضا نگذشته باشد
+- `usedBytes` کمتر از `trafficLimitBytes` باشد
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+بعد از تایید، subscription اصلی BPB را fetch می‌کند، remark کانفیگ را با نام کاربر تغییر می‌دهد و خروجی را برمی‌گرداند.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## مصرف واقعی
+
+در این نسخه `usedBytes` از پنل admin دستی/تقریبی ثبت می‌شود. برای مصرف دقیق باید در مرحله بعد یکی از این مسیرها اضافه شود:
+
+- sync از Cloudflare Analytics API
+- Worker جدا برای هر 2 تا 3 کاربر
+- مسیرهای BPB جدا و job دوره‌ای برای محاسبه مصرف
+
+## تست
+
+```bash
+npm run lint
+npm run build
+```
+# panel-vpn
