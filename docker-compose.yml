@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: bpb-panel-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: bpb_panel
+    ports:
+      - "5433:5432"
+    volumes:
+      - bpb-panel-postgres:/var/lib/postgresql/data
+
+volumes:
+  bpb-panel-postgres:
